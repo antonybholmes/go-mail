@@ -7,25 +7,25 @@ import (
 
 	"github.com/antonybholmes/go-jobs"
 	email "github.com/antonybholmes/go-mail"
-	awssys "github.com/antonybholmes/go-sys/aws"
 	"github.com/antonybholmes/go-sys/log"
+	websys "github.com/antonybholmes/go-web/aws"
 	"github.com/aws/aws-sdk-go-v2/service/sqs"
 	sqstypes "github.com/aws/aws-sdk-go-v2/service/sqs/types"
 )
 
 type (
 	SQSEmailConsumer struct {
-		Consumer     *awssys.SQSConsumer
+		Consumer     *websys.SQSConsumer
 		EmailHandler email.MailQueue
 	}
 
 	SQSEmailQueue struct {
-		Sender *awssys.SQSSender
+		Sender *websys.SQSSender
 		From   string
 	}
 )
 
-func NewSQSEmailConsumer(consumer *awssys.SQSConsumer,
+func NewSQSEmailConsumer(consumer *websys.SQSConsumer,
 	emailHandler email.MailQueue,
 ) *SQSEmailConsumer {
 
@@ -98,7 +98,7 @@ func NewSQSEmailQueue(client *sqs.Client, from string, queueUrl string) *SQSEmai
 
 	//sqs := sqs.NewFromConfig(cfg)
 
-	sender := awssys.NewSQSSender(client, queueUrl)
+	sender := websys.NewSQSSender(client, queueUrl)
 
 	return &SQSEmailQueue{From: from, Sender: sender}
 }

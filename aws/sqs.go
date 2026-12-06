@@ -19,7 +19,7 @@ type (
 		EmailHandler email.MailQueue
 	}
 
-	SQSEmailQueue struct {
+	SQSMailQueue struct {
 		Sender *websys.SQSSender
 		From   string
 	}
@@ -87,7 +87,7 @@ func (c *SQSEmailConsumer) Consume(ctx context.Context) {
 // 	return nil
 // }
 
-func NewSQSEmailQueue(client *sqs.Client, from string, queueUrl string) *SQSEmailQueue {
+func NewSQSMailQueue(client *sqs.Client, from string, queueUrl string) *SQSMailQueue {
 	// ctx := context.Background()
 
 	// // Load AWS config (region and credentials)
@@ -100,12 +100,12 @@ func NewSQSEmailQueue(client *sqs.Client, from string, queueUrl string) *SQSEmai
 
 	sender := websys.NewSQSSender(client, queueUrl)
 
-	return &SQSEmailQueue{From: from, Sender: sender}
+	return &SQSMailQueue{From: from, Sender: sender}
 }
 
 // SendMail sends an email message to the SQS queue.
 // The message is serialized as JSON and includes message attributes.
-func (q *SQSEmailQueue) SendMail(ctx context.Context, mail *jobs.MailQueueItem) error {
+func (q *SQSMailQueue) SendMail(ctx context.Context, mail *jobs.MailQueueItem) error {
 
 	// Fix from
 	mail.From = q.From

@@ -14,22 +14,22 @@ import (
 )
 
 type (
-	SQSEmailConsumer struct {
+	SQSMailConsumer struct {
 		Consumer     *websys.SQSConsumer
 		EmailHandler email.MailQueue
 	}
 
 	SQSMailQueue struct {
-		Sender *websys.SQSSender
-		From   string
+		Store *websys.SQSStore
+		From  string
 	}
 )
 
 func NewSQSEmailConsumer(consumer *websys.SQSConsumer,
 	emailHandler email.MailQueue,
-) *SQSEmailConsumer {
+) *SQSMailConsumer {
 
-	return &SQSEmailConsumer{
+	return &SQSMailConsumer{
 		Consumer:     consumer,
 		EmailHandler: emailHandler,
 	}
@@ -37,9 +37,9 @@ func NewSQSEmailConsumer(consumer *websys.SQSConsumer,
 
 // Consume starts consuming messages from the SQS queue.
 // This is a long-running function that continuously polls the queue for messages.
-func (c *SQSEmailConsumer) Consume(ctx context.Context) {
+func (c *SQSMailConsumer) Consume(ctx context.Context) {
 
-	log.Debug().Msgf("start sqs email consumer for %s", c.Consumer.QueueURL)
+	log.Debug().Msgf("start sqs email consumer for %s", c.Consumer.Store.QueueURL)
 
 	c.Consumer.Consume(ctx, func(ctx context.Context, message sqstypes.Message) error {
 		messageID := "<unknown>"
@@ -61,7 +61,7 @@ func (c *SQSEmailConsumer) Consume(ctx context.Context) {
 			return fmt.Errorf("send message %s: %w", messageID, err)
 		}
 
-		if err := c.Consumer.DeleteMessage(ctx, message); err != nil {
+		if err := c.Consumer.Store.DeleteMessage(ctx, message); err != nil {
 			return fmt.Errorf("delete message %s: %w", messageID, err)
 		}
 
@@ -87,7 +87,9 @@ func (c *SQSEmailConsumer) Consume(ctx context.Context) {
 // 	return nil
 // }
 
-func NewSQSMailQueue(client *sqs.Client, from string, queueUrl string) *SQSMailQueue {
+func NewSQSMailQueue(client *sqs.Client,
+	from string,
+	queueUrl string) *SQSMailQueue {
 	// ctx := context.Background()
 
 	// // Load AWS config (region and credentials)
@@ -98,9 +100,9 @@ func NewSQSMailQueue(client *sqs.Client, from string, queueUrl string) *SQSMailQ
 
 	//sqs := sqs.NewFromConfig(cfg)
 
-	sender := websys.NewSQSSender(client, queueUrl)
+	store := websys.NewSQSStore(client, queueUrl)
 
-	return &SQSMailQueue{From: from, Sender: sender}
+	return &SQSMailQueue{From: from, Store: store}
 }
 
 // SendMail sends an email message to the SQS queue.
@@ -116,7 +118,7 @@ func (q *SQSMailQueue) SendMail(ctx context.Context, mail *jobs.MailQueueItem) e
 		return err
 	}
 
-	err = q.Sender.Send(ctx, body)
+	err = q.Store.Send(ctx, body)
 
 	// Send to SQS
 	// _, err = queue.client.SendMessage(ctx, &sqs.SendMessageInput{

@@ -21,9 +21,9 @@ func InitSMTPMailer() {
 
 	once.Do(func() {
 
-		from := &mail.Address{Name: env.GetStr("NAME", ""), Address: env.GetStr("SMTP_FROM", "")}
+		from := &mail.Address{Name: env.EnvOr("NAME", ""), Address: env.EnvOr("SMTP_FROM", "")}
 
-		log.Debug().Msgf("port %s", env.GetStr("SMTP_HOST", ""))
+		log.Debug().Msgf("port %s", env.EnvOr("SMTP_HOST", ""))
 		// Attempt to initialize by scanning enviromental variables.
 		// If user has set them, magic, otherwise user will have to manually
 		// specify
@@ -32,10 +32,10 @@ func InitSMTPMailer() {
 		// 	SetHost(env.GetStr("SMTP_HOST", ""), env.GetUint32("SMTP_PORT", 587)).
 		// 	SetFrom(from)
 
-		instance = email.NewSMTPMailServer(env.GetStr("SMTP_USER", ""),
-			env.GetStr("SMTP_PASSWORD", ""),
-			env.GetStr("SMTP_HOST", ""),
-			env.GetUint32("SMTP_PORT", 587),
+		instance = email.NewSMTPMailServer(env.EnvOr("SMTP_USER", ""),
+			env.EnvOr("SMTP_PASSWORD", ""),
+			env.EnvOr("SMTP_HOST", ""),
+			env.GetUint("SMTP_PORT", 587),
 			from)
 	})
 }

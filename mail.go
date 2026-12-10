@@ -3,6 +3,7 @@ package mail
 import (
 	"context"
 	"net/mail"
+	"uuid"
 
 	"github.com/antonybholmes/go-jobs"
 )
@@ -43,7 +44,7 @@ const (
 	WaitTimeSecs = 10
 )
 
-func NewTestMailItem(userID string, email string) *jobs.MailQueueItem {
+func NewTestMailItem(userID uuid.UUID, email string) *jobs.MailQueueItem {
 	return &jobs.MailQueueItem{
 		UserID:    userID,
 		To:        email,

@@ -6,6 +6,7 @@ import (
 	"uuid"
 
 	"github.com/antonybholmes/go-jobs"
+	"github.com/antonybholmes/go-web"
 )
 
 type (
@@ -44,7 +45,7 @@ const (
 	WaitTimeSecs = 10
 )
 
-func NewTestMailItem(userID uuid.UUID, email string) *jobs.MailQueueItem {
+func NewTestMailItem(userID uuid.UUID, email *web.EmailAddress) *jobs.MailQueueItem {
 	return &jobs.MailQueueItem{
 		UserID:    userID,
 		To:        email,

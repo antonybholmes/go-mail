@@ -2,17 +2,17 @@ package mail
 
 import (
 	"context"
-	"net/mail"
 	"uuid"
 
+	webforms "github.com/antonybholmes/go-web/forms"
+
 	"github.com/antonybholmes/go-jobs"
-	"github.com/antonybholmes/go-web"
 )
 
 type (
 	Mailer interface {
 		SendHtmlMail(ctx context.Context,
-			to *mail.Address,
+			to *webforms.EmailAddress,
 			subject string,
 			html string) error
 	}
@@ -45,7 +45,7 @@ const (
 	WaitTimeSecs = 10
 )
 
-func NewTestMailItem(userID uuid.UUID, email *web.EmailAddress) *jobs.MailQueueItem {
+func NewTestMailItem(userID uuid.UUID, email *webforms.EmailAddress) *jobs.MailQueueItem {
 	return &jobs.MailQueueItem{
 		UserID:    userID,
 		To:        email,

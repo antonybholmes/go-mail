@@ -8,8 +8,9 @@ import (
 	"github.com/antonybholmes/go-jobs"
 	email "github.com/antonybholmes/go-mail"
 	"github.com/antonybholmes/go-sys/log"
-	"github.com/antonybholmes/go-web"
 	websys "github.com/antonybholmes/go-web/aws"
+	webforms "github.com/antonybholmes/go-web/forms"
+
 	"github.com/aws/aws-sdk-go-v2/service/sqs"
 	sqstypes "github.com/aws/aws-sdk-go-v2/service/sqs/types"
 )
@@ -22,7 +23,7 @@ type (
 
 	SQSMailQueue struct {
 		Store *websys.SQSStore
-		From  *web.EmailAddress
+		From  *webforms.EmailAddress
 	}
 )
 
@@ -89,7 +90,7 @@ func (c *SQSMailConsumer) Consume(ctx context.Context) {
 // }
 
 func NewSQSMailQueue(client *sqs.Client,
-	from *web.EmailAddress,
+	from *webforms.EmailAddress,
 	queueUrl string) *SQSMailQueue {
 	// ctx := context.Background()
 

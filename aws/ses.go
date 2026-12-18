@@ -2,10 +2,10 @@ package aws
 
 import (
 	"context"
-	"net/mail"
 
 	email "github.com/antonybholmes/go-mail"
 	"github.com/antonybholmes/go-sys/log"
+	webforms "github.com/antonybholmes/go-web/forms"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/sesv2"
 	sestypes "github.com/aws/aws-sdk-go-v2/service/sesv2/types"
@@ -18,7 +18,7 @@ type (
 	}
 )
 
-func NewSESMailer(awsConfig aws.Config, from *mail.Address) (email.Mailer, error) {
+func NewSESMailer(awsConfig aws.Config, from *webforms.EmailAddress) (email.Mailer, error) {
 
 	// Use the provided AWS config to create a new SES client
 	svc := sesv2.NewFromConfig(awsConfig)
@@ -30,7 +30,7 @@ func NewSESMailer(awsConfig aws.Config, from *mail.Address) (email.Mailer, error
 }
 
 func (mailer *SESMailer) SendHtmlMail(ctx context.Context,
-	to *mail.Address,
+	to *webforms.EmailAddress,
 	subject string,
 	html string) error {
 	input := &sesv2.SendEmailInput{

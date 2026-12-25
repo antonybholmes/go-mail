@@ -23,8 +23,6 @@ func NewSMTPMailServer(user string, password string, host string, port uint, fro
 	//port := uint(587)
 	addr := fmt.Sprintf("%s:%d", host, port)
 
-	log.Debug().Msgf("smtp: %s", addr)
-
 	return &SMTPMailServer{
 		user:     user,
 		password: password,
@@ -34,62 +32,18 @@ func NewSMTPMailServer(user string, password string, host string, port uint, fro
 		from:     from}
 }
 
-// func (mailer *SMTPMailer) SetUser(user string, password string) *SMTPMailer {
-// 	mailer.user = user
-// 	mailer.password = password
-// 	return mailer
-// }
-
-// func (mailer *SMTPMailer) SetHost(host string, port uint) *SMTPMailer {
-// 	mailer.host = host
-// 	mailer.port = port
-// 	mailer.addr = fmt.Sprintf("%s:%d", mailer.host, mailer.port)
-// 	return mailer
-// }
-
-// func (mailer *SMTPMailer) SetFrom(from *mail.Address) *SMTPMailer {
-// 	mailer.from = from
-// 	return mailer
-// }
-
 func (mailer *SMTPMailServer) From() *mail.Address {
 	return mailer.from
 }
 
 func (mailer *SMTPMailServer) SendEmailRaw(to *mail.Address, body []byte) error {
-
-	//from := os.Getenv("EMAIL")
-
-	//password := os.Getenv("SMTP_PASSWORD")
-	//user := os.Getenv("SMTP_USER")
-
-	// Receiver email address.
-	//to := "antony@antonyholmes.dev"
-
-	// smtp server configuration.
-	//smtpHost := os.Getenv("SMTP_HOST")
-	//smtpPort := os.Getenv("SMTP_PORT")
-
-	//addr := fmt.Sprintf("%s:%s", smtpHost, os.Getenv("SMTP_PORT"))
-
-	//code := randomstring.CookieFriendlyString(32)
-
-	// Message.
-	// message := []byte(fmt.Sprintf("From: Experiment Database Service <%s>\r\n", mailer.from) +
-	// 	fmt.Sprintf("To: %s\r\n", to) +
-	// 	fmt.Sprintf("Subject: %s OTP code\r\n", os.Getenv("NAME")) +
-	// 	"\r\n" +
-	// 	fmt.Sprintf("Your one time code is: %s\r\n", code))
-
 	// Authentication.
 	auth := smtp.PlainAuth("", mailer.user, mailer.password, mailer.host)
 
 	// Sending email.
-	err := smtp.SendMail(mailer.addr, auth, mailer.from.Address, []string{
-		to.Address,
-	}, body)
-
-	if err != nil {
+	if err := smtp.SendMail(mailer.addr, auth, mailer.from.Address,
+		[]string{to.Address},
+		body); err != nil {
 		log.Error().Msgf("%s", err)
 		return err
 	}
@@ -113,8 +67,6 @@ func (mailer *SMTPMailServer) SendHtmlEmail(to *mail.Address, subject string, me
 
 	mailer.htmlEmailHeader(to, subject, &body)
 	emailLine(message, &body)
-
-	//log.Debug().Msgf("body %s", body.String())
 
 	return mailer.SendEmailRaw(to, body.Bytes())
 }

@@ -31,9 +31,7 @@ func (publisher *KafkaEmailQueue) SendMail(ctx context.Context, mail *jobs.MailQ
 	}
 
 	// Write message to Kafka topic
-	err = publisher.writer.WriteMessages(context.Background(), message)
-
-	if err != nil {
+	if err = publisher.writer.WriteMessages(context.Background(), message); err != nil {
 		log.Debug().Msgf("could not write message: %v", err)
 	}
 

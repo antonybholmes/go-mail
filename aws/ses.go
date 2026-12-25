@@ -41,10 +41,6 @@ func (mailer *SESMailer) SendHtmlMail(ctx context.Context,
 						Charset: aws.String("UTF-8"),
 						Data:    aws.String(html),
 					},
-					// Text: &types.Content{
-					// 	Charset: aws.String("UTF-8"),
-					// 	Data:    aws.String("Hello, world!\nThis is a test email sent with AWS SES V2."),
-					// },
 				},
 				Subject: &sestypes.Content{
 					Charset: aws.String("UTF-8"),

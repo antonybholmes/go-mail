@@ -7,7 +7,6 @@ import (
 
 	"github.com/antonybholmes/go-jobs"
 	email "github.com/antonybholmes/go-mail"
-	"github.com/antonybholmes/go-sys/log"
 	websys "github.com/antonybholmes/go-web/aws"
 	webforms "github.com/antonybholmes/go-web/forms"
 
@@ -41,8 +40,6 @@ func NewSQSEmailConsumer(consumer *websys.SQSConsumer,
 // This is a long-running function that continuously polls the queue for messages.
 func (c *SQSMailConsumer) Consume(ctx context.Context) {
 
-	log.Debug().Msgf("start sqs email consumer for %s", c.Consumer.Store.QueueURL)
-
 	c.Consumer.Consume(ctx, func(ctx context.Context, message sqstypes.Message) error {
 		messageID := "<unknown>"
 		if message.MessageId != nil {
@@ -51,7 +48,6 @@ func (c *SQSMailConsumer) Consume(ctx context.Context) {
 
 		if message.Body == nil || message.ReceiptHandle == nil {
 			return fmt.Errorf("message %s has no body or receipt handle", messageID)
-
 		}
 
 		var m jobs.MailQueueItem
@@ -72,35 +68,9 @@ func (c *SQSMailConsumer) Consume(ctx context.Context) {
 
 }
 
-// func processSqsMessages(client *sqs.Client, ctx context.Context, resp *sqs.ReceiveMessageOutput) error {
-
-// 	var errs []error
-// 	for _, message := range resp.Messages {
-// 		if err := processSqsMessage(client, ctx, message); err != nil {
-// 			errs = append(errs, err)
-// 			continue
-// 		}
-// 	}
-
-// 	if len(errs) > 0 {
-// 		return errors.Join(errs...)
-// 	}
-
-// 	return nil
-// }
-
 func NewSQSMailQueue(client *sqs.Client,
 	from *webforms.EmailAddress,
 	queueUrl string) *SQSMailQueue {
-	// ctx := context.Background()
-
-	// // Load AWS config (region and credentials)
-	// cfg, err := config.LoadDefaultConfig(ctx)
-	// if err != nil {
-	// 	log.Fatal().Msgf("unable to load SDK config: %v", err)
-	// }
-
-	//sqs := sqs.NewFromConfig(cfg)
 
 	store := websys.NewSQSStore(client, queueUrl)
 

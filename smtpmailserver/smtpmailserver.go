@@ -40,18 +40,6 @@ func InitSMTPMailer() {
 	})
 }
 
-// func SetUser(user string, password string) *mailer.SMTPMailer {
-// 	return instance.SetUser(user, password)
-// }
-
-// func SetHost(host string, port uint) *mailer.SMTPMailer {
-// 	return instance.SetHost(host, port)
-// }
-
-// func SetFrom(from *mail.Address) *mailer.SMTPMailer {
-// 	return instance.SetFrom(from)
-// }
-
 func From() *mail.Address {
 	return instance.From()
 }

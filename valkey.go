@@ -39,12 +39,6 @@ func NewValkeyHandler(addr string,
 }
 
 func (h *ValkeyHandler) Consume(ctx context.Context) {
-	//env.Reload()
-	//env.Load("consts.env")
-	//env.Load("version.env")
-
-	//var ctx = context.Background()
-
 	var rdb = redis.NewClient(&redis.Options{
 		Addr:     h.Addr,
 		Username: h.User,
@@ -61,15 +55,13 @@ func (h *ValkeyHandler) Consume(ctx context.Context) {
 			panic(err)
 		}
 
-		err = h.pool.Submit(func() {
+		if err = h.pool.Submit(func() {
 			err := h.processMessages(ctx, msg)
 
 			if err != nil {
 				log.Debug().Msgf("error sending email: %v", err)
 			}
-		})
-
-		if err != nil {
+		}); err != nil {
 			log.Debug().Msgf("failed to submit task: %v", err)
 		}
 
@@ -79,9 +71,7 @@ func (h *ValkeyHandler) Consume(ctx context.Context) {
 func (h *ValkeyHandler) processMessages(ctx context.Context, msg *redis.Message) error {
 	var m jobs.MailQueueItem
 
-	err := json.Unmarshal([]byte(msg.Payload), &m)
-
-	if err != nil {
+	if err := json.Unmarshal([]byte(msg.Payload), &m); err != nil {
 		log.Debug().Msgf("email error")
 	}
 
